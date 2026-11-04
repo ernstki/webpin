@@ -145,21 +145,43 @@ namespace Webpin.Widgets {
 
             // replace "Open Link in New Window" with the more honest "Open Link in Default
             // Browser"; see Windows/WebApp.vala for the `browser.external_request.connect`
-            // implementation which would've handled this otherwise
+            // implementation which would've handled this otherwise.
+            // Also replace "Open Link" to force it to open in the current window, bypassing _blank.
             web_view.context_menu.connect ((context_menu, event, hit_test_result) => {
                 if (hit_test_result.context_is_link ()) {
-                    int position = 0;
-                    WebKit.ContextMenuItem? item_to_remove = null;
+                    WebKit.ContextMenuItem? item_to_remove_new_window = null;
+                    WebKit.ContextMenuItem? item_to_remove_open_link = null;
+
                     foreach (var item in context_menu.get_items ()) {
                         if (item.get_stock_action () == WebKit.ContextMenuAction.OPEN_LINK_IN_NEW_WINDOW) {
-                            item_to_remove = item;
-                            break;
+                            item_to_remove_new_window = item;
+                        } else if (item.get_stock_action () == WebKit.ContextMenuAction.OPEN_LINK) {
+                            item_to_remove_open_link = item;
                         }
-                        position++;
                     }
 
-                    if (item_to_remove != null) {
-                        context_menu.remove (item_to_remove);
+                    if (item_to_remove_open_link != null) {
+                        int position = 0;
+                        foreach (var item in context_menu.get_items ()) {
+                            if (item == item_to_remove_open_link) break;
+                            position++;
+                        }
+                        context_menu.remove (item_to_remove_open_link);
+                        var action = new GLib.SimpleAction ("open-link-here", null);
+                        action.activate.connect (() => {
+                            web_view.load_uri (hit_test_result.get_link_uri ());
+                        });
+                        var custom_item = new WebKit.ContextMenuItem.from_gaction (action, _("Open Link"), null);
+                        context_menu.insert (custom_item, position);
+                    }
+
+                    if (item_to_remove_new_window != null) {
+                        int position = 0;
+                        foreach (var item in context_menu.get_items ()) {
+                            if (item == item_to_remove_new_window) break;
+                            position++;
+                        }
+                        context_menu.remove (item_to_remove_new_window);
                         var action = new GLib.SimpleAction ("open-default-browser", null);
                         action.activate.connect (() => {
                             app_notification.title = _ ("Opening link in your default browser…");
