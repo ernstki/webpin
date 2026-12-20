@@ -2,3 +2,10 @@
 .*sw?
 .vscode/
 build/
+
+# stuff from dpkg-buildpackage that I'm pretty sure doesn't need to be in Git
+debian/.debhelper/
+debian/com.github.artemanufrij.webpin.debhelper.log
+debian/com.github.artemanufrij.webpin.substvars
+debian/com.github.artemanufrij.webpin/
+debian/files

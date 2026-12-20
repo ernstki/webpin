@@ -105,7 +105,7 @@ namespace Webpin.Widgets {
                     icon_for_notification = GLib.Icon.new_for_string (desktop_file.icon);
                 } catch (Error err) {
                     warning (err.message);
-                    icon = new Gtk.Image.from_icon_name ("com.github.artemanufrij.webpin", Gtk.IconSize.DIALOG);
+                    icon = new Gtk.Image.from_icon_name (Webpin.APP_ID, Gtk.IconSize.DIALOG);
                 }
             } else {
                 icon = new Gtk.Image.from_icon_name (desktop_file.icon, Gtk.IconSize.DIALOG);

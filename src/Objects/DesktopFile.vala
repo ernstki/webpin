@@ -34,13 +34,13 @@ namespace Webpin {
                             Name=Webpin
                             GenericName=Web app
                             Comment=Webpin web app
-                            Exec=com.github.artemanufrij.webpin
+                            Exec=%s
                             Keywords=webpin;webapp;internet;
                             Icon=application-default-icon
                             Terminal=false
                             Type=Application
                             Categories=Network;
-                            X-GNOME-Gettext-Domain=com.github.artemanufrij.webpin
+                            X-GNOME-Gettext-Domain=%s
                             X-GNOME-UsesNotifications=true
                             StartupWMClass=Webpin
                             X-Webpin-PrimaryColor=rgba (222,222,222,1)
@@ -49,7 +49,7 @@ namespace Webpin {
 
                             [Desktop Action Remove]
                             Name=Remove Webapp
-                            Exec=com.github.artemanufrij.webpin --remove
+                            Exec=%s --remove
                             Icon=edit-delete-symbolic
                             """;
 
@@ -124,7 +124,8 @@ namespace Webpin {
 
             file = new GLib.KeyFile();
             try {
-                file.load_from_data (template, -1, GLib.KeyFileFlags.NONE);
+                file.load_from_data (template.printf (Webpin.APP_ID, Webpin.APP_ID, Webpin.APP_ID),
+                                     -1, GLib.KeyFileFlags.NONE);
             } catch (Error err) {
                 warning (err.message);
             }
@@ -132,12 +133,12 @@ namespace Webpin {
             file.set_string ("Desktop Entry", "Name", name);
             file.set_string ("Desktop Entry", "GenericName", name);
             file.set_string ("Desktop Entry", "X-GNOME-FullName", name);
-            file.set_string ("Desktop Entry", "Exec", "com.github.artemanufrij.webpin " + url);
+            file.set_string ("Desktop Entry", "Exec", Webpin.APP_ID + " " + url);
             file.set_string ("Desktop Entry", "Icon", icon);
             file.set_string ("Desktop Entry", "StartupWMClass", url);
             file.set_string ("Desktop Entry", "X-Webpin-StayOpen", stay_open.to_string ());
             file.set_string ("Desktop Entry", "X-Webpin-View-Mode", minimal_ui ? "minimal" : "default");
-            file.set_string ("Desktop Action Remove", "Exec", "com.github.artemanufrij.webpin --remove " + url);
+            file.set_string ("Desktop Action Remove", "Exec", Webpin.APP_ID + " --remove " + url);
         }
 
         public DesktopFile.from_desktopappinfo (GLib.DesktopAppInfo info) {
@@ -151,9 +152,10 @@ namespace Webpin {
             this.name = info.get_display_name ();
             this.icon = info.get_icon ().to_string ();
             try {
-                this.url = file.get_string ("Desktop Entry", "Exec").substring (31);
+                this.url = file.get_string ("Desktop Entry", "Exec").substring (Webpin.APP_ID.length + 1);
             } catch (Error err) {
                 warning (err.message);
+                this.url = "";
             }
         }
 

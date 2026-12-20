@@ -49,7 +49,7 @@ namespace Webpin.Widgets.Views {
         GLib.Regex protocol_regex;
         Gee.HashMap<string, GLib.AppInfo> apps;
 
-        private string default_app_icon = "com.github.artemanufrij.webpin";
+        private string default_app_icon = Webpin.APP_ID;
 
         private bool app_name_valid = false;
         private bool app_url_valid = false;
